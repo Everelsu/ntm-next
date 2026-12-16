@@ -270,8 +270,17 @@ public final class TorexGpuSimulation implements NukeTorexEntity.ClientSimulatio
                 0,
                 TERRAIN_OFFSET,
                 address -> {
-                    for (int i = 0; i < Mth.SIN.length; i++) {
-                        MemoryUtil.memPutFloat(address + (long) i * Float.BYTES, Mth.SIN[i]);
+                    float[] sinTable = Mth.SIN;
+                    if (sinTable != null && sinTable.length >= 65_536) {
+                        for (int i = 0; i < 65_536; i++) {
+                            MemoryUtil.memPutFloat(address + (long) i * Float.BYTES, sinTable[i]);
+                        }
+                    } else {
+                        for (int i = 0; i < 65_536; i++) {
+                            MemoryUtil.memPutFloat(
+                                    address + (long) i * Float.BYTES,
+                                    (float) Math.sin(i * Math.PI * 2.0 / 65_536.0));
+                        }
                     }
                 });
         if (initialCount != 0) {
